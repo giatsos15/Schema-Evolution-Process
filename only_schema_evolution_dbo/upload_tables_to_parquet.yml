@@ -1,0 +1,85 @@
+
+trigger: none
+
+resources:
+  pipelines:
+  - pipeline: UploadtoParq
+    source: Tender_PR_Item&PR_Item
+    trigger:
+      branches:
+        include:
+          - main
+
+  repositories:
+    - repository: templates
+      type: git
+      name: 
+      ref: refs/tags/1.16.0
+
+stages:
+- stage: UploadtoParq
+  jobs:
+  - job: UploadTablesToParquet
+    steps:
+    - checkout: self
+      fetchDepth: 0
+
+    - task: UsePythonVersion@0
+      inputs:
+        versionSpec: '3.x'
+
+    - script: |
+        curl https://packages.microsoft.com/keys/microsoft.asc | sudo apt-key add -
+        curl https://packages.microsoft.com/config/ubuntu/22.04/prod.list | sudo tee /etc/apt/sources.list.d/mssql-release.list
+        sudo apt-get update
+        sudo ACCEPT_EULA=Y apt-get install -y msodbcsql17 unixodbc-dev
+      displayName: "Install Microsoft ODBC Driver 17 for SQL Server & PY dependencies"
+
+    - script: |
+        python -m pip install --upgrade pip
+        pip install pandas pyodbc python-dotenv sqlalchemy azure-storage-blob openpyxl pyarrow fastparquet
+      displayName: "Install Python dependencies"
+
+    - script: python azure_ml_parquet/upload_table_in_chunks_to_azure.py
+      env:
+        AZURE_CONNECTION_STRING: $(AZURE_CONNECTION_STRING)   
+        DB_SERVER: $(DB_SERVER)
+        DB_DATABASE: $(DB_DATABASE)
+        DB_DRIVER: $(DB_DRIVER)
+        DB_USER: $(DB_USER)
+        DB_PASSWORD: $(DB_PASSWORD)
+      displayName: "Upload Tables in Azure"
+
+#------------------------------ HEDNO CT Schema Evolution ------------------------------#
+
+  - job: DBOMasterLoadHEDNOCT
+    variables:
+      DB_SERVER: $(DB_SERVER_HC)
+      DB_DATABASE: $(DB_DATABASE_HC)
+      DB_DRIVER: $(DB_DRIVER_HC)
+      DB_USER: $(DB_USER_HC)
+      DB_PASSWORD: $(DB_PASSWORD_HC)
+      AZURE_CONNECTION_STRING: $(AZURE_CONNECTION_STRING_HC)
+    steps:
+    - checkout: self
+      fetchDepth: 0
+
+    - task: UsePythonVersion@0
+      inputs:
+        versionSpec: '3.x'
+
+    - script: |
+        curl https://packages.microsoft.com/keys/microsoft.asc | sudo apt-key add -
+        curl https://packages.microsoft.com/config/ubuntu/22.04/prod.list | sudo tee /etc/apt/sources.list.d/mssql-release.list
+        sudo apt-get update
+        sudo ACCEPT_EULA=Y apt-get install -y msodbcsql17 unixodbc-dev
+      displayName: "Install Microsoft ODBC Driver 17 for SQL Server & PY dependencies"
+
+    - script: |
+        python -m pip install --upgrade pip
+        pip install pandas pyodbc python-dotenv sqlalchemy azure-storage-blob openpyxl pyarrow fastparquet
+      displayName: "Install Python dependencies"
+
+    - script: python azure_ml_parquet/upload_table_in_chunks_to_azure.py
+      displayName: "Upload Tables in Azure"
+

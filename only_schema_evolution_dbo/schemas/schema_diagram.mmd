@@ -1,0 +1,362 @@
+erDiagram  
+
+
+PRODUCT {
+string Product_ID PK
+string Product_Name
+string Product_Group_ID
+string Product_Group_Name
+string Product_Subgroup_ID
+string Product_Subgroup_Name
+string Product_Type_ID 
+string Product_Type_Name
+dec Lead_Time_Default
+string Lead_Time_Default_UoM
+dec Service_Level_Default
+string Supplementary_Materials
+string L1
+string L2
+string L3
+date Introduction_Date
+string Active_Status
+string Base_Unit
+string Criticality
+dec Forecast_Weight
+}
+
+ 
+
+SUPPLIER {
+string Supplier_ID PK
+string Supplier_Name1
+string Supplier_Name2
+string Supplier_Name3
+string Supplier_Name4
+string Supplier_Group_ID
+string Supplier_Group_Name
+string Supplier_ESG_Compliance
+dec Supplier_Avg_Lead_Time
+string Supplier_Avg_Lead_Time_UoM
+string Supplier_Address 
+string Supplier_State
+string Supplier_Country
+string Supplier_Postal_Code
+string Contact_Details
+}  
+
+
+
+SUPPLIER_LANE {
+string Supplier_Lane_ID PK
+string Supplier_ID FK
+string To_Location_ID FK
+}  
+
+  
+
+TENDER {
+string Tender_ID PK
+string Tender_Title
+string Tender_Type
+string Tender_Type_Description
+string Tender_Type_Description2
+string Selection_Process
+string Tender_Extended_Description
+dec Budget
+dec Budget_With_Option
+int Invited_Parties_Count
+string Operational_Jurisdiction
+string Geographic_Jurisdiction
+string Sector
+date Publication_Date
+date Offer_Unsealing_Date
+date Technical_Evaluation_Date
+date Decision_Documentation_Date
+date Contractor_Documentation_Evaluation_Date
+int Delay_Days_Legal_Actions
+string Product_Group_ID
+string Pre_Selected_Supplier 
+string Pre_Qualified_Vendors 
+string Operational_Jurisdiction_Category 
+}  
+
+  
+
+TENDER_PURCHASE_REQUISITION_ITEM {
+string Tender_PR_Item_ID PK
+string Tender_ID FK
+string PR_Item_ID FK
+string PR_ID PK
+}  
+
+  
+
+PURCHASE_REQUISITION {
+string PR_ID PK
+string PR_Type
+string PR_Description
+date PR_Creation_Date
+string Business_Process
+string Procurement_Group
+string Supervision_Area
+string Purchasing_Office
+string Amendment_Flag
+}  
+  
+
+PURCHASE_REQUISITION_ITEM {
+string Artificial_Key PK 
+string PR_Item_ID 
+string PR_ID FK
+string Product_ID
+string Location_ID
+dec PR_Item_Quantity
+dec PR_Item_Value
+string Deletion_Flag
+string Unit_Of_Measure
+dec Estimated_Unit_Price
+string Currency
+}  
+
+
+
+PURCHASE_ORDER {
+string PO_ID PK
+string Supplier_ID
+date PO_Date
+dec PO_Value
+string Currency
+string Supplier_Contract_ID FK
+string PO_Lifecycle_Status
+string PO_Release_Status
+}  
+
+  
+
+PURCHASE_ORDER_ITEM {
+string PO_Item_ID PK
+string PO_ID FK
+string Product_ID
+string Location_ID
+int PO_Item_Quantity
+dec PO_Item_Value
+string Supplier_Contract_Item_ID
+string Currency
+dec Unit_Price
+string Unit_Of_Measure
+}  
+
+
+
+SUPPLIER_CONTRACT {
+string Supplier_Contract_ID PK
+string Supplier_ID FK
+string Product_ID FK
+string Contract_Type
+string Contract_Subtype
+string Contract_Group
+string Contract_Subgroup
+date Start_Date
+date End_Date
+date Due_Date
+int Quantity
+string Penalties_Clauses
+string SLA
+dec Contract_Cost
+string Currency
+boolean Is_Auto_Renew
+date Last_Modified
+string Payment_Terms
+}    
+
+
+
+SUPPLIER_CONTRACT_ITEM {
+string Supplier_Contract_Item_ID PK
+string Supplier_Contract_ID FK
+string Product_ID
+}
+
+  
+
+SUPPLIER_SHIPMENTS {
+string Shipment_ID
+string Artificial_Key PK 
+string Product_ID FK
+string Origin_Location_ID FK
+string Destination_Location_ID FK
+string Supplier_ID FK
+string Supplier_Contract_ID FK
+string Supplier_Contract_Item_ID FK
+string PO_ID FK
+string PO_Item_ID FK
+dec Quantity
+date Delivery_Date
+string Shipment_Mode
+dec Supplier_Shipment_Value
+string Movement_Type
+}  
+
+  
+
+
+LOCATION {
+string Location_ID PK
+string Location_Parent_ID FK
+string Location_Name1
+string Location_Name2
+string Location_Type
+string Address
+string State
+string Postal_Code
+string City
+string Region
+string General_Region
+string Country
+dec Latitude
+dec Longitude
+string Echelon
+string Responsible_Person_Name_General_Region
+string Responsible_Person_Name_Region
+}
+  
+
+
+LANE {
+string Lane_ID PK
+string Origin_Location_ID FK
+string Destination_Location_ID FK
+dec Transportation_Time
+string Transportation_Time_UoM
+int Lane_Priority_Rank
+}  
+
+  
+
+PRODUCT_LANE {
+string Product_Lane_ID PK
+string Product_ID FK
+string Product_Group_ID FK
+string Lane_ID FK
+}  
+
+  
+
+PRODUCT_LOCATION {
+string Product_Location_ID PK
+string Product_ID FK
+string Location_ID FK
+dec Safety_Stock
+dec Reorder_Point
+dec Holding_Cost
+string Price_Control
+dec Moving_Price
+dec Standard_Price
+dec Price_Unit
+string Currency
+dec Total_Replenishment_Lead_Time
+dec Location_Processing_Time
+string Location_Processing_Time_UoM
+}  
+
+  
+
+INVENTORY_OPTIMIZATION_RESULTS {
+string Inventory_Optimization_Results_ID PK
+string Product_ID FK
+string Location_ID FK
+dec Safety_Stock
+dec Reorder_Point
+dec Optimal_Order_Quantity
+dec Cycle_Stock 
+dec Service_Time 
+date Last_Run_Date
+dec Supplier_Lead_Time
+string Supplier_Lead_Time_UoM 
+dec Service_Level 
+string Notes
+}
+  
+
+
+
+SUPPLY_RESPONSE_RESULTS {
+string Supply_Response_Results_ID PK
+string Product_ID FK
+string Location_ID FK
+dec Opening_Stock
+dec Consumed_Stock
+dec Closing_Stock
+dec Negative_Stock
+dec Under_Min_Stock
+dec Over_Max_Stock
+date Period 
+date Last_Run_Date
+string Notes
+}  
+
+ 
+
+CUSTOMER {
+string Customer_ID PK
+string Customer_Name
+string Customer_Type
+string Customer_Subtype
+string Customer_Group
+string Customer_Subgroup
+string Customer_Classification
+string Location_ID FK
+}  
+
+
+
+FORECAST {
+string Forecast_ID PK
+string Product_ID FK
+string Location_ID FK
+string Horizon_Type
+date Forecast_Date
+dec Forecast_Quantity
+dec Forecast_Confidence_Level 
+dec Standard_Error
+string Forecast_Model_Used
+string Forecast_Run_By
+date Forecast_Run_Date
+}
+
+
+INVENTORY {
+string Product_ID 
+string Location_ID 
+dec Current_Stock
+string Category
+dec Inventory_Value
+date Inventory_Snapshot_Timestamp
+}  
+
+
+
+DEMAND {
+string Demand_ID,
+string Location_ID,
+string Product_ID,
+date Demand_Date,
+string Movement_Type,
+dec Quantity,
+dec Inventory_Consumed_Value,
+string Exclude_Flag,
+string Exclude_Reason
+}
+ 
+
+REPLENISHMENT_SHIPMENTS {
+string ReplShipment_ID,
+string Product_ID,
+string Location_ID,
+dec Quantity,
+date Delivery_Date,
+dec Inventory_Transfer_Value,
+string Movement_Type
+}
+
+

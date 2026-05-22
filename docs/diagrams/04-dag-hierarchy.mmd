@@ -1,0 +1,41 @@
+flowchart TD
+    ORCH_CT4["orchestrator_CT4"]
+    ORCH_HC["orchestrator_HC"]
+
+    subgraph RAW["Raw Layer"]
+        RAW_SCHEMA["raw_schema_CT4\n(schema-only)"]
+        RAW_SCHEMA_HC["raw_schema_CT4_HC\n(schema-only)"]
+        RAW_MASTER["raw_master_load\n(schema + master data)"]
+        RAW_TRANS["raw_transactional_load\n(schema + demand/inventory/shipments)"]
+    end
+
+    subgraph DBO["dbo Layer"]
+        DBO_SCHEMA["dbo_schema_CT4_RunDBO\n(schema-only)"]
+        DBO_SCHEMA_HC["dbo_schema_CT4_RunDBO_HC\n(schema-only)"]
+        DBO_MASTER["dbo_master_load\n(schema + product/location/supplier)"]
+        DEMAND["transactional_demand"]
+        INVENTORY["transactional_inventory"]
+        REPLEN["transactional_replenishment_shipments"]
+        TENDER["Tender_Job"]
+        PR["Purchase_Requisition_Job"]
+        PR_ITEM["Tender_PR_Item_PR_Item"]
+        TENDER_PR["Tender_PR_Item_Tender"]
+    end
+
+    ORCH_CT4 --> RAW_SCHEMA
+    ORCH_CT4 --> RAW_SCHEMA_HC
+    ORCH_CT4 --> DBO_SCHEMA
+    ORCH_CT4 --> DBO_SCHEMA_HC
+    ORCH_CT4 --> RAW_MASTER
+    ORCH_CT4 --> RAW_TRANS
+    ORCH_CT4 --> DBO_MASTER
+    ORCH_CT4 --> DEMAND
+    ORCH_CT4 --> INVENTORY
+    ORCH_CT4 --> REPLEN
+    ORCH_CT4 --> TENDER
+    ORCH_CT4 --> PR
+    ORCH_CT4 --> PR_ITEM
+    ORCH_CT4 --> TENDER_PR
+
+    ORCH_HC -.->|"HC variants"| RAW_SCHEMA_HC
+    ORCH_HC -.->|"HC variants"| DBO_SCHEMA_HC

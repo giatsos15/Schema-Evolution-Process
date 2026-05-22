@@ -1,0 +1,118 @@
+trigger:
+  branches:
+    include:
+      - 
+
+resources:
+  repositories:
+    - repository: templates
+      type: git
+      name: 
+      ref: refs/tags/1.16.0
+
+
+# -----------------------------CT4 - Landing Zone-----------------------------------
+jobs:
+- job: CT4landingzone
+  displayName: 'CT4 - Landing Zone'
+  pool:
+    vmImage: 'ubuntu-latest'
+  steps:
+  - checkout: self
+    fetchDepth: 0
+  - task: UsePythonVersion@0
+    inputs:
+      versionSpec: '3.12'
+  - script: |
+      curl https://packages.microsoft.com/keys/microsoft.asc | sudo apt-key add -
+      curl https://packages.microsoft.com/config/ubuntu/22.04/prod.list | sudo tee /etc/apt/sources.list.d/mssql-release.list
+      sudo apt-get update
+      sudo ACCEPT_EULA=Y apt-get install -y msodbcsql17 unixodbc-dev
+    displayName: "Install Microsoft ODBC Driver 17 for SQL Server & PY dependencies"
+  - script: |
+      python -m pip install --upgrade pip setuptools
+      pip install -r demand_forecasting/requirements.txt
+    displayName: "Install Python dependencies"
+  # - script: python demand_forecasting/partitioning_features.py
+  #   env:
+  #     DB_CONNECTION_STRING: $(CT4_ENGINE_CONNECTION)
+  #     AZURE_CONNECTION_STRING: $(AZURE_CONNECTION_STRING_CT4)
+  #     AZURE_CONTAINER_NAME: $(AZURE_CONTAINER)
+  #   displayName: "Partitioning Features"
+  - script: python demand_forecasting/main.py
+    env:
+      DB_CONNECTION_STRING: $(CT4_ENGINE_CONNECTION)
+      AZURE_CONNECTION_STRING: $(AZURE_CONNECTION_STRING_CT4)
+      AZURE_CONTAINER_NAME: $(AZURE_CONTAINER)
+      significant_lags: $(significant_lags)
+      frequency: $(frequency)
+      offset_periods: $(offset_periods)
+      threshold: $(threshold)
+    displayName: "Run features for CT4"
+  - script: python demand_forecasting/explore_container.py
+    env:
+      DB_CONNECTION_STRING: $(CT4_ENGINE_CONNECTION)
+      AZURE_CONNECTION_STRING: $(AZURE_CONNECTION_STRING_CT4)
+    displayName: "Explore Containers in Blob Storage"
+
+# -----------------------------HEDNO-CT - Landing Zone-----------------------------------
+
+- job: HEDNOCTlandingzone
+  displayName: 'HEDNO-CT - Landing Zone'
+  pool:
+    vmImage: 'ubuntu-latest'
+  variables:
+    DB_CONNECTION_STRING: $(PS_ENGINE_CONNECTION)
+    AZURE_CONNECTION_STRING: $(AZURE_CONNECTION_STRING_GREDRG41)
+    AZURE_CONTAINER_NAME: $(AZURE_CONTAINER)
+  steps:
+  - checkout: self
+    fetchDepth: 0
+  - task: UsePythonVersion@0
+    inputs:
+      versionSpec: '3.12'
+  - template: templates/
+    parameters:
+      state: create
+      sqlList:
+        - sqlname: ""
+          resourcegroup: ""
+          name: ""
+          azureSubscription: ""
+  - script: |
+      # Install necessary tools for network testing
+      sudo apt-get update
+      sudo apt-get install -y telnet netcat
+      # Test connectivity to the SQL server on port 1433
+      echo "Testing connectivity to gred-rg02-explore-azure-sql.database.windows.net:1433"
+      nc -zv gred-rg02-explore-azure-sql.database.windows.net 1433
+    displayName: "Test SQL Server Connectivity"
+
+  - script: |
+      curl https://packages.microsoft.com/keys/microsoft.asc | sudo apt-key add -
+      curl https://packages.microsoft.com/config/ubuntu/22.04/prod.list | sudo tee /etc/apt/sources.list.d/mssql-release.list
+      sudo apt-get update
+      sudo ACCEPT_EULA=Y apt-get install -y msodbcsql17 unixodbc-dev
+    displayName: "Install Microsoft ODBC Driver 17 for SQL Server & PY dependencies"
+  - script: |
+      python -m pip install --upgrade pip setuptools
+      pip install -r demand_forecasting/requirements.txt
+    displayName: "Install Python dependencies"
+  # - script: python demand_forecasting/partitioning_features.py
+  #   displayName: "Partitioning Features"
+  # - script: python demand_forecasting/product_location_features.py
+  #   displayName: "Product Location Features"
+  - script: python demand_forecasting/main.py
+    displayName: "Run features for HEDNO"
+  - script: python azure_ml_parquet/upload_table_in_chunks_to_azure.py
+    displayName: "Uploading Tables in Storage"
+  - script: python demand_forecasting/explore_container.py
+    displayName: "Explore Container Structure"
+  - template: templates/common/task-sql-server-whitelist.yaml@templates
+    parameters:
+      state: delete
+      sqlList:
+        - sqlname: ""
+          resourcegroup: ""
+          name: ""
+          azureSubscription: ""

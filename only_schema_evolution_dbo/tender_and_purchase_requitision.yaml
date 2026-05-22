@@ -1,0 +1,431 @@
+trigger: none
+
+resources:
+  pipelines:
+  - pipeline: transactional
+    source: transactional_tables
+    trigger:
+      branches:
+        include:
+          - main
+
+  repositories:
+    - repository: templates
+      type: git
+      name: 
+      ref: refs/tags/1.16.0
+
+stages:
+- stage: TenderPurchasing
+  jobs:
+  # # Tender Job
+  # - job: tender
+  #   displayName: 'Tender Job'
+  #   pool:
+  #     vmImage: 'ubuntu-latest'
+  #   steps:
+  #   - checkout: self
+  #     fetchDepth: 0
+  #   - task: UsePythonVersion@0
+  #     inputs:
+  #       versionSpec: '3.x'
+    # - script: |
+    #     curl https://packages.microsoft.com/keys/microsoft.asc | sudo apt-key add -
+    #     curl https://packages.microsoft.com/config/ubuntu/22.04/prod.list | sudo tee /etc/apt/sources.list.d/mssql-release.list
+    #     sudo apt-get update
+    #     sudo ACCEPT_EULA=Y apt-get install -y msodbcsql17 unixodbc-dev
+    #   displayName: "Install Microsoft ODBC Driver 17 for SQL Server & PY dependencies"
+    # - script: |
+    #     python -m pip install --upgrade pip
+    #     pip install pandas pyodbc python-dotenv sqlalchemy azure-storage-blob openpyxl pyarrow fastparquet
+    #   displayName: "Install Python dependencies"
+    # - script: python only_schema_evolution_dbo/Scripts/schema_evolution_process/run_the_two_schemas.py
+    #   env:
+    #     DB_SERVER: $(DB_SERVER)
+    #     DB_DATABASE: $(DB_DATABASE)
+    #     DB_DRIVER: $(DB_DRIVER)
+    #     DB_USER: $(DB_USER)
+    #     DB_PASSWORD: $(DB_PASSWORD)
+    #   displayName: "Generating the initial schema definition file (initial_schema.json)"
+    # - script: python only_schema_evolution_dbo/Scripts/schema_evolution_process/generate_new_schema.py
+    #   env:
+    #     DB_SERVER: $(DB_SERVER)
+    #     DB_DATABASE: $(DB_DATABASE)
+    #     DB_DRIVER: $(DB_DRIVER)
+    #     DB_USER: $(DB_USER)
+    #     DB_PASSWORD: $(DB_PASSWORD)
+    #   displayName: "Exporting new schema"
+    # - script: |
+    #     export PYTHONPATH="$PYTHONPATH:$PWD"
+    #     python only_schema_evolution_dbo/Scripts/schema_evolution_process/manage_schemas.py
+    #   env:
+    #     AZURE_CONNECTION_STRING: $(AZURE_CONNECTION_STRING)
+    #     CONTAINER_NAME: $(CONTAINER_NAME)
+    #   displayName: "Schema management and archiving (diff, archive)"
+    # - script: python only_schema_evolution_dbo/Scripts/schema_evolution_process/schema_validation.py
+    #   env:
+    #     AZURE_CONNECTION_STRING: $(AZURE_CONNECTION_STRING)
+    #     CONTAINER_NAME: $(CONTAINER_NAME)
+    #   displayName: "Schema change validation and report upload"
+    # - script: python only_schema_evolution_dbo/Scripts/schema_evolution_process/schema_monitoring.py
+    #   env:
+    #     AZURE_CONNECTION_STRING: $(AZURE_CONNECTION_STRING)
+    #     CONTAINER_NAME: $(CONTAINER_NAME)
+    #   displayName: "Schema evolution statistics and upload to Blob storage"
+    # - script: |
+    #     export PYTHONPATH="$PYTHONPATH:$PWD"
+    #     python only_schema_evolution_dbo/Scripts/create_alter_datatypes_historical_data/create_tables.py
+    #   env:
+    #     AZURE_CONNECTION_STRING: $(AZURE_CONNECTION_STRING)
+    #     CONTAINER_NAME: $(CONTAINER_NAME)
+    #     DB_SERVER: $(DB_SERVER)
+    #     DB_DATABASE: $(DB_DATABASE)
+    #     DB_DRIVER: $(DB_DRIVER)
+    #     DB_USER: $(DB_USER)
+    #     DB_PASSWORD: $(DB_PASSWORD)
+    #   displayName: "Generating and deploying SQL scripts for new tables"
+    # - script: |
+    #     export PYTHONPATH="$PYTHONPATH:$PWD"
+    #     python only_schema_evolution_dbo/Scripts/create_alter_datatypes_historical_data/change_data_types.py
+    #   env:
+    #     AZURE_CONNECTION_STRING: $(AZURE_CONNECTION_STRING)
+    #     CONTAINER_NAME: $(CONTAINER_NAME)
+    #     DB_SERVER: $(DB_SERVER)
+    #     DB_DATABASE: $(DB_DATABASE)
+    #     DB_DRIVER: $(DB_DRIVER)
+    #     DB_USER: $(DB_USER)
+    #     DB_PASSWORD: $(DB_PASSWORD)
+    #   displayName: "Modifying column data types"
+    # - script: |
+    #     export PYTHONPATH="$PYTHONPATH:$PWD"
+    #     python only_schema_evolution_dbo/Scripts/create_alter_datatypes_historical_data/alter_columns.py
+    #   env:
+    #     AZURE_CONNECTION_STRING: $(AZURE_CONNECTION_STRING)
+    #     CONTAINER_NAME: $(CONTAINER_NAME)
+    #     DB_SERVER: $(DB_SERVER)
+    #     DB_DATABASE: $(DB_DATABASE)
+    #     DB_DRIVER: $(DB_DRIVER)
+    #     DB_USER: $(DB_USER)
+    #     DB_PASSWORD: $(DB_PASSWORD)
+    #   displayName: "Schema modification: adding columns to existing database tables"
+    # - script: |
+    #     export PYTHONPATH="$PYTHONPATH:$PWD"
+    #     python only_schema_evolution_dbo/Scripts/create_alter_datatypes_historical_data/dml_trigger_on_table.py
+    #   env:
+    #     AZURE_CONNECTION_STRING: $(AZURE_CONNECTION_STRING)
+    #     CONTAINER_NAME: $(CONTAINER_NAME)
+    #     DB_SERVER: $(DB_SERVER)
+    #     DB_DATABASE: $(DB_DATABASE)
+    #     DB_DRIVER: $(DB_DRIVER)
+    #     DB_USER: $(DB_USER)
+    #     DB_PASSWORD: $(DB_PASSWORD)
+    #   displayName: "Trigger management for DML operations on database schema"
+    # - script: python -m only_schema_evolution_dbo.Scripts.load_restore_backup.tender
+    #   env:
+    #     DB_SERVER: $(DB_SERVER)
+    #     DB_DATABASE: $(DB_DATABASE)
+    #     DB_DRIVER: $(DB_DRIVER)
+    #     DB_USER: $(DB_USER)
+    #     DB_PASSWORD: $(DB_PASSWORD)
+    #     AZURE_CONNECTION_STRING: $(AZURE_CONNECTION_STRING)
+    #     CONTAINER_NAME: $(CONTAINER_NAME)
+    #   displayName: "Data ingestion for Tender table"
+    # - script: python -m only_schema_evolution_dbo.Scripts.load_restore_backup.update_timestamp
+    #   env:
+    #     DB_SERVER: $(DB_SERVER)
+    #     DB_DATABASE: $(DB_DATABASE)
+    #     DB_DRIVER: $(DB_DRIVER)
+    #     DB_USER: $(DB_USER)
+    #     DB_PASSWORD: $(DB_PASSWORD)
+    #   displayName: 'Update ghost columns with the correct timestamp'
+    # - script: python only_schema_evolution_dbo/Scripts/schema_evolution_process/delete_tmp_schema.py
+    #   env:
+    #     AZURE_CONNECTION_STRING: $(AZURE_CONNECTION_STRING)
+    #     CONTAINER_NAME: $(CONTAINER_NAME)
+    #   displayName: 'Delete tmp schema'
+
+
+
+  # Purchase Requisition Job
+  - job: purchase_requisition
+    displayName: 'Purchase Requisition Job'
+
+    pool:
+      vmImage: 'ubuntu-latest'
+    steps:
+    - checkout: self
+      fetchDepth: 0
+    - task: UsePythonVersion@0
+      inputs:
+        versionSpec: '3.x'
+    - script: |
+        curl https://packages.microsoft.com/keys/microsoft.asc | sudo apt-key add -
+        curl https://packages.microsoft.com/config/ubuntu/22.04/prod.list | sudo tee /etc/apt/sources.list.d/mssql-release.list
+        sudo apt-get update
+        sudo ACCEPT_EULA=Y apt-get install -y msodbcsql17 unixodbc-dev
+      displayName: "Install Microsoft ODBC Driver 17 for SQL Server & PY dependencies"
+    - script: |
+        python -m pip install --upgrade pip
+        pip install pandas pyodbc python-dotenv sqlalchemy azure-storage-blob openpyxl pyarrow fastparquet
+      displayName: "Install Python dependencies"
+    - script: python only_schema_evolution_dbo/Scripts/schema_evolution_process/run_the_two_schemas.py
+      env:
+        DB_SERVER: $(DB_SERVER)
+        DB_DATABASE: $(DB_DATABASE)
+        DB_DRIVER: $(DB_DRIVER)
+        DB_USER: $(DB_USER)
+        DB_PASSWORD: $(DB_PASSWORD)
+      displayName: "Generating the initial schema definition file (initial_schema.json)"
+    - script: python only_schema_evolution_dbo/Scripts/schema_evolution_process/generate_new_schema.py
+      env:
+        DB_SERVER: $(DB_SERVER)
+        DB_DATABASE: $(DB_DATABASE)
+        DB_DRIVER: $(DB_DRIVER)
+        DB_USER: $(DB_USER)
+        DB_PASSWORD: $(DB_PASSWORD)
+      displayName: "Exporting new schema"
+    - script: |
+        export PYTHONPATH="$PYTHONPATH:$PWD"
+        python only_schema_evolution_dbo/Scripts/schema_evolution_process/manage_schemas.py
+      env:
+        AZURE_CONNECTION_STRING: $(AZURE_CONNECTION_STRING)
+        CONTAINER_NAME: $(CONTAINER_NAME)
+      displayName: "Schema management and archiving (diff, archive)"
+    - script: python only_schema_evolution_dbo/Scripts/schema_evolution_process/schema_validation.py
+      env:
+        AZURE_CONNECTION_STRING: $(AZURE_CONNECTION_STRING)
+        CONTAINER_NAME: $(CONTAINER_NAME)
+      displayName: "Schema change validation and report upload"
+    - script: python only_schema_evolution_dbo/Scripts/schema_evolution_process/schema_monitoring.py
+      env:
+        AZURE_CONNECTION_STRING: $(AZURE_CONNECTION_STRING)
+        CONTAINER_NAME: $(CONTAINER_NAME)
+      displayName: "Schema evolution statistics and upload to Blob storage"
+    - script: |
+        export PYTHONPATH="$PYTHONPATH:$PWD"
+        python only_schema_evolution_dbo/Scripts/create_alter_datatypes_historical_data/create_tables.py
+      env:
+        AZURE_CONNECTION_STRING: $(AZURE_CONNECTION_STRING)
+        CONTAINER_NAME: $(CONTAINER_NAME)
+        DB_SERVER: $(DB_SERVER)
+        DB_DATABASE: $(DB_DATABASE)
+        DB_DRIVER: $(DB_DRIVER)
+        DB_USER: $(DB_USER)
+        DB_PASSWORD: $(DB_PASSWORD)
+      displayName: "Generating and deploying SQL scripts for new tables"
+    - script: |
+        export PYTHONPATH="$PYTHONPATH:$PWD"
+        python only_schema_evolution_dbo/Scripts/create_alter_datatypes_historical_data/change_data_types.py
+      env:
+        AZURE_CONNECTION_STRING: $(AZURE_CONNECTION_STRING)
+        CONTAINER_NAME: $(CONTAINER_NAME)
+        DB_SERVER: $(DB_SERVER)
+        DB_DATABASE: $(DB_DATABASE)
+        DB_DRIVER: $(DB_DRIVER)
+        DB_USER: $(DB_USER)
+        DB_PASSWORD: $(DB_PASSWORD)
+      displayName: "Modifying column data types"
+    - script: |
+        export PYTHONPATH="$PYTHONPATH:$PWD"
+        python only_schema_evolution_dbo/Scripts/create_alter_datatypes_historical_data/alter_columns.py
+      env:
+        AZURE_CONNECTION_STRING: $(AZURE_CONNECTION_STRING)
+        CONTAINER_NAME: $(CONTAINER_NAME)
+        DB_SERVER: $(DB_SERVER)
+        DB_DATABASE: $(DB_DATABASE)
+        DB_DRIVER: $(DB_DRIVER)
+        DB_USER: $(DB_USER)
+        DB_PASSWORD: $(DB_PASSWORD)
+      displayName: "Schema modification: adding columns to existing database tables"
+    - script: |
+        export PYTHONPATH="$PYTHONPATH:$PWD"
+        python only_schema_evolution_dbo/Scripts/create_alter_datatypes_historical_data/dml_trigger_on_table.py
+      env:
+        AZURE_CONNECTION_STRING: $(AZURE_CONNECTION_STRING)
+        CONTAINER_NAME: $(CONTAINER_NAME)
+        DB_SERVER: $(DB_SERVER)
+        DB_DATABASE: $(DB_DATABASE)
+        DB_DRIVER: $(DB_DRIVER)
+        DB_USER: $(DB_USER)
+        DB_PASSWORD: $(DB_PASSWORD)
+      displayName: "Trigger management for DML operations on database schema"
+    - script: python -m only_schema_evolution_dbo.Scripts.load_restore_backup.purchase_requisition
+      env:
+        DB_SERVER: $(DB_SERVER)
+        DB_DATABASE: $(DB_DATABASE)
+        DB_DRIVER: $(DB_DRIVER)
+        DB_USER: $(DB_USER)
+        DB_PASSWORD: $(DB_PASSWORD)
+        AZURE_CONNECTION_STRING: $(AZURE_CONNECTION_STRING)
+        CONTAINER_NAME: $(CONTAINER_NAME)
+      displayName: "Data ingestion for Purchase Requisition table"
+    - script: python -m only_schema_evolution_dbo.Scripts.load_restore_backup.update_timestamp
+      env:
+        DB_SERVER: $(DB_SERVER)
+        DB_DATABASE: $(DB_DATABASE)
+        DB_DRIVER: $(DB_DRIVER)
+        DB_USER: $(DB_USER)
+        DB_PASSWORD: $(DB_PASSWORD)
+      displayName: 'Update ghost columns with the correct timestamp'
+    - script: python only_schema_evolution_dbo/Scripts/schema_evolution_process/delete_tmp_schema.py
+      env:
+        AZURE_CONNECTION_STRING: $(AZURE_CONNECTION_STRING)
+        CONTAINER_NAME: $(CONTAINER_NAME)
+      displayName: 'Delete tmp schema'
+
+# #------------------------ HEDNO CT Schema Evolution ---------------------#
+#   #------------------------------ Tender ------------------------------#
+#   - job: DBOTenderLoadHEDNOCT
+#     variables:
+#       DB_SERVER: $(DB_SERVER_HC)
+#       DB_DATABASE: $(DB_DATABASE_HC)
+#       DB_DRIVER: $(DB_DRIVER_HC)
+#       DB_USER: $(DB_USER_HC)
+#       DB_PASSWORD: $(DB_PASSWORD_HC)
+#       AZURE_CONNECTION_STRING: $(AZURE_CONNECTION_STRING_HC)
+#       CONTAINER_NAME: $(CONTAINER_NAME_HC)
+#     steps:
+#     - checkout: self
+#       fetchDepth: 0
+
+#     - task: UsePythonVersion@0
+#       inputs:
+#         versionSpec: '3.x'
+
+
+#     - script: |
+#         curl https://packages.microsoft.com/keys/microsoft.asc | sudo apt-key add -
+#         curl https://packages.microsoft.com/config/ubuntu/22.04/prod.list | sudo tee /etc/apt/sources.list.d/mssql-release.list
+#         sudo apt-get update
+#         sudo ACCEPT_EULA=Y apt-get install -y msodbcsql17 unixodbc-dev
+#       displayName: "Install Microsoft ODBC Driver 17 for SQL Server & PY dependencies"
+
+#     - script: |
+#         python -m pip install --upgrade pip
+#         pip install pandas pyodbc python-dotenv sqlalchemy azure-storage-blob openpyxl pyarrow fastparquet
+#       displayName: "Install Python dependencies"
+
+#     - script: python only_schema_evolution_dbo/Scripts/schema_evolution_process/run_the_two_schemas.py
+#       displayName: "Generating the initial schema definition file (initial_schema.json)"
+
+#     - script: python only_schema_evolution_dbo/Scripts/schema_evolution_process/generate_new_schema.py
+#       displayName: "Exporting new schema"
+
+#     - script: |
+#         export PYTHONPATH="$PYTHONPATH:$PWD"
+#         python only_schema_evolution_dbo/Scripts/schema_evolution_process/manage_schemas.py
+#       displayName: "Schema management and archiving (diff, archive)"
+
+#     - script: python only_schema_evolution_dbo/Scripts/schema_evolution_process/schema_validation.py
+#       displayName: "Schema change validation and report upload"
+
+#     - script: python only_schema_evolution_dbo/Scripts/schema_evolution_process/schema_monitoring.py
+#       displayName: "Schema evolution statistics and upload to Blob storage"
+
+#     - script: |
+#         export PYTHONPATH="$PYTHONPATH:$PWD"
+#         python only_schema_evolution_dbo/Scripts/create_alter_datatypes_historical_data/create_tables.py
+#       displayName: "Generating and deploying SQL scripts for new tables"
+
+#     - script: |
+#         export PYTHONPATH="$PYTHONPATH:$PWD"
+#         python only_schema_evolution_dbo/Scripts/create_alter_datatypes_historical_data/change_data_types.py
+#       displayName: "Modifying column data types"
+
+#     - script: |
+#         export PYTHONPATH="$PYTHONPATH:$PWD"
+#         python only_schema_evolution_dbo/Scripts/create_alter_datatypes_historical_data/alter_columns.py
+#       displayName: "Schema modification: adding columns to existing database tables"
+
+#     - script: |
+#         export PYTHONPATH="$PYTHONPATH:$PWD"
+#         python only_schema_evolution_dbo/Scripts/create_alter_datatypes_historical_data/dml_trigger_on_table.py
+#       displayName: "Trigger management for DML operations on database schema"
+
+#     - script: python -m only_schema_evolution_dbo.Scripts.load_restore_backup.tender
+#       displayName: "Data ingestion for Tender table"
+
+#     - script: python -m only_schema_evolution_dbo.Scripts.load_restore_backup.update_timestamp
+#       displayName: 'Update ghost columns with the correct timestamp'
+
+#     - script: python only_schema_evolution_dbo/Scripts/schema_evolution_process/delete_tmp_schema.py
+#       displayName: 'Delete tmp schema'
+
+
+
+# #------------------------------ HEDNO CT Schema Evolution ----------------------------#
+#   #------------------------------ Purchase Requisition ------------------------------#
+#   - job: DBOPrLoadHEDNOCT
+#     variables:
+#       DB_SERVER: $(DB_SERVER_HC)
+#       DB_DATABASE: $(DB_DATABASE_HC)
+#       DB_DRIVER: $(DB_DRIVER_HC)
+#       DB_USER: $(DB_USER_HC)
+#       DB_PASSWORD: $(DB_PASSWORD_HC)
+#       AZURE_CONNECTION_STRING: $(AZURE_CONNECTION_STRING_HC)
+#       CONTAINER_NAME: $(CONTAINER_NAME_HC)
+#     steps:
+#     - checkout: self
+#       fetchDepth: 0
+
+#     - task: UsePythonVersion@0
+#       inputs:
+#         versionSpec: '3.x'
+
+#     - script: |
+#         curl https://packages.microsoft.com/keys/microsoft.asc | sudo apt-key add -
+#         curl https://packages.microsoft.com/config/ubuntu/22.04/prod.list | sudo tee /etc/apt/sources.list.d/mssql-release.list
+#         sudo apt-get update
+#         sudo ACCEPT_EULA=Y apt-get install -y msodbcsql17 unixodbc-dev
+#       displayName: "Install Microsoft ODBC Driver 17 for SQL Server & PY dependencies"
+
+#     - script: |
+#         python -m pip install --upgrade pip
+#         pip install pandas pyodbc python-dotenv sqlalchemy azure-storage-blob openpyxl pyarrow fastparquet
+#       displayName: "Install Python dependencies"
+
+#     - script: python only_schema_evolution_dbo/Scripts/schema_evolution_process/run_the_two_schemas.py
+#       displayName: "Generating the initial schema definition file (initial_schema.json)"
+
+#     - script: python only_schema_evolution_dbo/Scripts/schema_evolution_process/generate_new_schema.py
+#       displayName: "Exporting new schema"
+
+#     - script: |
+#         export PYTHONPATH="$PYTHONPATH:$PWD"
+#         python only_schema_evolution_dbo/Scripts/schema_evolution_process/manage_schemas.py
+#       displayName: "Schema management and archiving (diff, archive)"
+
+#     - script: python only_schema_evolution_dbo/Scripts/schema_evolution_process/schema_validation.py
+#       displayName: "Schema change validation and report upload"
+
+#     - script: python only_schema_evolution_dbo/Scripts/schema_evolution_process/schema_monitoring.py
+#       displayName: "Schema evolution statistics and upload to Blob storage"
+
+#     - script: |
+#         export PYTHONPATH="$PYTHONPATH:$PWD"
+#         python only_schema_evolution_dbo/Scripts/create_alter_datatypes_historical_data/create_tables.py
+#       displayName: "Generating and deploying SQL scripts for new tables"
+
+#     - script: |
+#         export PYTHONPATH="$PYTHONPATH:$PWD"
+#         python only_schema_evolution_dbo/Scripts/create_alter_datatypes_historical_data/change_data_types.py
+#       displayName: "Modifying column data types"
+
+#     - script: |
+#         export PYTHONPATH="$PYTHONPATH:$PWD"
+#         python only_schema_evolution_dbo/Scripts/create_alter_datatypes_historical_data/alter_columns.py
+#       displayName: "Schema modification: adding columns to existing database tables"
+
+#     - script: |
+#         export PYTHONPATH="$PYTHONPATH:$PWD"
+#         python only_schema_evolution_dbo/Scripts/create_alter_datatypes_historical_data/dml_trigger_on_table.py
+#       displayName: "Trigger management for DML operations on database schema"
+
+#     - script: python -m only_schema_evolution_dbo.Scripts.load_restore_backup.purchase_requisition
+#       displayName: "Data ingestion for Tender table"
+
+#     - script: python -m only_schema_evolution_dbo.Scripts.load_restore_backup.update_timestamp
+#       displayName: 'Update ghost columns with the correct timestamp'
+
+#     - script: python only_schema_evolution_dbo/Scripts/schema_evolution_process/delete_tmp_schema.py
+#       displayName: 'Delete tmp schema'

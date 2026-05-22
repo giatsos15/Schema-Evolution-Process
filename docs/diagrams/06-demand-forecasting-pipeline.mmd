@@ -1,0 +1,10 @@
+flowchart LR
+    RAW["Raw Demand\nData (Azure SQL)"]
+    CLEAN["demand_utils.py\nFilter, deduplicate, normalize"]
+    UTIL["demand_utils.py\nAggregation, resampling"]
+    NEW["new_features.py\nLag generation, rolling stats"]
+    PART["partitioning_features.py\nTime-period partitioning"]
+    PL["product_location_features.py\nProduct-location allocation %"]
+    OUT["Parquet Export\n(Azure Blob)"]
+
+    RAW --> CLEAN --> UTIL --> NEW --> PART --> PL --> OUT

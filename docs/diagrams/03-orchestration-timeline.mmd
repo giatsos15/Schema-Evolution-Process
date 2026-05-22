@@ -1,0 +1,10 @@
+timeline
+    title Orchestration Evolution
+    Early Phase : Azure DevOps YAML Pipelines
+               : Manual per-pipeline execution
+               : Sequential script calls in YAML steps
+    Later Phase : Apache Airflow DAGs
+               : PythonOperator wraps each script
+               : ShortCircuitOperator gates schema validation
+               : TriggerDagRunOperator enables orchestrator DAGs
+               : Environment variable injection via Airflow Variables

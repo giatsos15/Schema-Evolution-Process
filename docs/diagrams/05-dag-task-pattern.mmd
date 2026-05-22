@@ -1,0 +1,19 @@
+flowchart LR
+    subgraph Phase1["Phase 1 — Schema"]
+        T1["run_the_two_schemas"] --> T2["generate_new_schema"]
+        T2 --> T3["manage_schemas"]
+        T3 --> GATE{"diff\nexists?"}
+        GATE -->|yes| T4["schema_validation"]
+        GATE -->|no| T5["schema_monitoring"]
+        T4 --> T5
+    end
+    subgraph Phase2["Phase 2 — Table DDL"]
+        T6["create_tables"] --> T7["change_data_types"]
+        T7 --> T8["alter_columns"]
+        T8 --> T9["dml_trigger_on_table"]
+    end
+    subgraph Phase3["Phase 3 — Data Load"]
+        T10["load data\n(table-specific)"] --> T11["update_timestamp"]
+        T11 --> T12["delete_tmp_schema"]
+    end
+    Phase1 --> Phase2 --> Phase3

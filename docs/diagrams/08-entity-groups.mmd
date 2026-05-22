@@ -1,0 +1,38 @@
+flowchart LR
+    subgraph Master["Master Data"]
+        PRODUCT
+        LOCATION
+        SUPPLIER
+        PRODUCT_LOCATION
+        LANE
+        PRODUCT_LANE
+        SUPPLIER_LANE
+    end
+
+    subgraph Procurement["Procurement"]
+        TENDER
+        PURCHASE_REQUISITION
+        PURCHASE_REQUISITION_ITEM
+        TENDER_PURCHASE_REQUISITION_ITEM
+        PURCHASE_ORDER
+        PURCHASE_ORDER_ITEM
+    end
+
+    subgraph Contracts["Contracts"]
+        SUPPLIER_CONTRACT
+        SUPPLIER_CONTRACT_ITEM
+    end
+
+    subgraph Transactional["Transactional"]
+        DEMAND
+        INVENTORY
+        REPLENISHMENT_SHIPMENTS
+        SUPPLIER_SHIPMENTS
+    end
+
+    subgraph Planning["Planning & Analytics"]
+        FORECAST
+        INVENTORY_OPTIMIZATION_RESULTS
+        SUPPLY_RESPONSE_RESULTS
+        CUSTOMER
+    end

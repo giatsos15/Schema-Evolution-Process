@@ -1,0 +1,11 @@
+flowchart LR
+    subgraph Internal["Internal\n(Azure SQL dbo schema)"]
+        ENCODED["Encoded records\n(system-internal IDs)"]
+    end
+    subgraph External["External\n(PostgreSQL / Front-end)"]
+        DECODED["Business-meaningful\nrecords"]
+    end
+
+    ENCODED -->|"decode\nreverse_process_*.py"| DECODED
+    DECODED -->|"encode\nprocess_*.py"| ENCODED
+    DECODED -->|"verify"| VERIFY["verify_reverse_processing.py\nsanity_check.py"]

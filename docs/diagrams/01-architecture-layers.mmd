@@ -1,0 +1,41 @@
+flowchart TB
+    subgraph L1["Layer 1 — Schema Definition"]
+        MMD["Mermaid .mmd\nSchema Diagram"]
+        BASELINE["Azure Blob\nBaseline Schema\n(initial_schema.json)"]
+    end
+
+    subgraph L2["Layer 2 — Ingestion"]
+        RAW_SRC["Raw Files\n(local / Azure Blob)"]
+        RAW_DB[("raw schema\nAzure SQL")]
+        DBO_SRC["Azure Storage\nFiles"]
+        DBO_DB[("dbo schema\nAzure SQL")]
+    end
+
+    subgraph L3["Layer 3 — Orchestration"]
+        ADO["Azure DevOps\nYAML Pipelines\n(legacy)"]
+        AIRFLOW["Apache Airflow\nDAGs\n(current)"]
+    end
+
+    subgraph L4["Layer 4 — Forecasting"]
+        FEAT["Demand Forecasting\nFeature Engineering"]
+        PARQUET["Parquet Exports\n(Azure Blob)"]
+    end
+
+    subgraph L5["Layer 5 — External Integration"]
+        PG[("PostgreSQL\nFront-end DB")]
+        ENCODE["Encoding /\nDecoding /\nReverse Processing"]
+    end
+
+    MMD -->|"parse → compare"| BASELINE
+    BASELINE -->|"SEP validates"| RAW_SRC
+    BASELINE -->|"SEP validates"| DBO_SRC
+    RAW_SRC --> RAW_DB
+    DBO_SRC --> DBO_DB
+    ADO -->|"evolved into"| AIRFLOW
+    AIRFLOW --> RAW_DB
+    AIRFLOW --> DBO_DB
+    DBO_DB --> FEAT
+    FEAT --> PARQUET
+    DBO_DB --> ENCODE
+    ENCODE --> PG
+    PG -->|"reverse sync"| ENCODE

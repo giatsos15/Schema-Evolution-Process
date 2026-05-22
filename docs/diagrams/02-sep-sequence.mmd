@@ -1,0 +1,17 @@
+sequenceDiagram
+    participant SRC as Source<br/>(Mermaid .mmd)
+    participant BLOB as Azure Blob<br/>Storage
+    participant DB as Azure SQL<br/>Database
+    participant LOG as Audit Log
+
+    SRC->>BLOB: 1. run_the_two_schemas.py<br/>Download baseline → write initial_schema.json
+    SRC->>SRC: 2. generate_new_schema.py<br/>Parse Mermaid → write new_schema.json
+    SRC->>BLOB: 3. manage_schemas.py<br/>Diff initial vs new → archive diff CSV
+    BLOB->>LOG: 4. schema_validation.py<br/>Validate diff → upload Validation_Report
+    BLOB->>LOG: 5. schema_monitoring.py<br/>Upload stats to Azure Blob
+    SRC->>DB: 6. create_tables.py<br/>CREATE TABLE for new entities
+    SRC->>DB: 7. change_data_types.py<br/>ALTER COLUMN data types
+    SRC->>DB: 8. alter_columns.py<br/>ADD ghost columns for new fields
+    SRC->>DB: 9. dml_trigger_on_table.py<br/>CREATE/UPDATE DML triggers
+    SRC->>DB: 10. update_timestamp.py<br/>Update metadata timestamp
+    SRC->>SRC: 11. delete_tmp_schema.py<br/>Clean up tmp_schema directory
